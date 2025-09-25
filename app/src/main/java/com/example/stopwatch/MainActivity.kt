@@ -74,9 +74,11 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
             val minute = time / 6000
 
             runOnUiThread {
-                tv_millisecond.text = if (millisecond < 10) ".0${millisecond}" else ".${millisecond}"
-                tv_second.text = if (second < 10) ":0${second}" else ":${second}"
-                tv_minute.text = "${minute}"
+                if (isRunning) {
+                    tv_millisecond.text = if (millisecond < 10) ".0${millisecond}" else ".${millisecond}"
+                    tv_second.text = if (second < 10) ":0${second}" else ":${second}"
+                    tv_minute.text = "${minute}"
+                }
             }
         }
     }
@@ -90,6 +92,15 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
     }
 
     private fun refresh() {
+        timer?.cancel()
 
+        btn_start.text = getString(R.string.btn_start)
+        btn_start.setBackgroundColor(getColor(R.color.btn_start))
+        isRunning = false
+
+        time = 0
+        tv_millisecond.text = ".00"
+        tv_second.text = ":00"
+        tv_minute.text = "00"
     }
 }
