@@ -73,9 +73,11 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
             val second = (time % 6000) / 100
             val minute = time / 6000
 
-            tv_millisecond.text = if (millisecond < 10) ".0${millisecond}" else ".${millisecond}"
-            tv_second.text = if (second < 10) ":0${second}" else ":${second}"
-            tv_minute.text = "${minute}"
+            runOnUiThread {
+                tv_millisecond.text = if (millisecond < 10) ".0${millisecond}" else ".${millisecond}"
+                tv_second.text = if (second < 10) ":0${second}" else ":${second}"
+                tv_minute.text = "${minute}"
+            }
         }
     }
 
