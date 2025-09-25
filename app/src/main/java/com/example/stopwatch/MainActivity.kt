@@ -82,7 +82,11 @@ class MainActivity : AppCompatActivity(), View.OnClickListener {
     }
 
     private fun pause() {
+        btn_start.text = getString(R.string.btn_start)
+        btn_start.setBackgroundColor(getColor(R.color.btn_start))
 
+        isRunning = false
+        timer?.cancel()
     }
 
     private fun refresh() {
