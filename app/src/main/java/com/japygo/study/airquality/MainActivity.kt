@@ -4,6 +4,8 @@ import android.Manifest
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.location.Address
+import android.location.Geocoder
 import android.location.LocationManager
 import android.os.Bundle
 import android.provider.Settings
@@ -18,10 +20,13 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.japygo.study.airquality.databinding.ActivityMainBinding
+import okio.IOException
+import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
 
     lateinit var binding: ActivityMainBinding
+    lateinit var locationProvider: LocationProvider
 
     private val PERMISSIONS_REQUEST_CODE = 100
 
@@ -44,6 +49,44 @@ class MainActivity : AppCompatActivity() {
         }
 
         checkAllPermissions()
+        updateUI()
+    }
+
+    private fun updateUI() {
+        locationProvider = LocationProvider(this@MainActivity)
+
+        val latitude: Double? = locationProvider.getLocationLatitude()
+        val longitude: Double? = locationProvider.getLocationLongitude()
+
+        if (latitude != null && longitude != null) {
+            // 1. 현재 위치 가져오고 UI 업데이트
+            val address = getCurrentAddress(latitude, longitude)
+
+            // 2. 미세먼지 농도 가져오고 UI 업데이트
+        } else {
+            Toast.makeText(this, "위도, 경도 정보를 가져올 수 없습니다.", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun getCurrentAddress(latitude: Double, longitude: Double): Address? {
+        val geoCoder = Geocoder(this, Locale.getDefault())
+
+        val addresses = try {
+            geoCoder.getFromLocation(latitude, longitude, 7)
+        } catch (ioException: IOException) {
+            Toast.makeText(this, "지오코더 서비스를 이용불가 합니다.", Toast.LENGTH_LONG).show()
+            return null
+        } catch (illegalArgumentException: IllegalArgumentException) {
+            Toast.makeText(this, "잘못된 위도, 경도 입니다.", Toast.LENGTH_LONG).show()
+            return null
+        }
+
+        if (addresses == null || addresses.isEmpty()) {
+            Toast.makeText(this, "주소가 발견되지 않았습니다.", Toast.LENGTH_LONG).show()
+            return null
+        }
+
+        return addresses[0]
     }
 
     private fun checkAllPermissions() {
