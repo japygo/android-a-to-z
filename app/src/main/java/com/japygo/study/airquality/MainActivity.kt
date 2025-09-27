@@ -62,6 +62,11 @@ class MainActivity : AppCompatActivity() {
             // 1. 현재 위치 가져오고 UI 업데이트
             val address = getCurrentAddress(latitude, longitude)
 
+            address?.let {
+                binding.tvLocationTitle.text = "${it.thoroughfare}"
+                binding.tvLocationSubtitle.text = "${it.countryName} ${it.adminArea}"
+            }
+
             // 2. 미세먼지 농도 가져오고 UI 업데이트
         } else {
             Toast.makeText(this, "위도, 경도 정보를 가져올 수 없습니다.", Toast.LENGTH_LONG).show()
@@ -130,6 +135,7 @@ class MainActivity : AppCompatActivity() {
 
             if (checkResult) {
                 // 위치값을 가져올 수 있음
+                updateUI()
             } else {
                 Toast.makeText(this@MainActivity, "퍼미션이 거부되었습니다. 앱을 다시 실행하여 퍼미션을 허용해주세요.", Toast.LENGTH_LONG).show()
                 finish()
