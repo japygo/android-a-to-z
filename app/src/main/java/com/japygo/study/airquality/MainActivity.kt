@@ -20,7 +20,13 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.japygo.study.airquality.databinding.ActivityMainBinding
-import okio.IOException
+import com.japygo.study.airquality.retrofit.AirQualityResponse
+import com.japygo.study.airquality.retrofit.AirQualityService
+import com.japygo.study.airquality.retrofit.RetrofitConnection
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
+import java.io.IOException
 import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
@@ -68,9 +74,39 @@ class MainActivity : AppCompatActivity() {
             }
 
             // 2. 미세먼지 농도 가져오고 UI 업데이트
+            getAirQualityData(latitude, longitude)
         } else {
             Toast.makeText(this, "위도, 경도 정보를 가져올 수 없습니다.", Toast.LENGTH_LONG).show()
         }
+    }
+
+    private fun getAirQualityData(latitude: Double, longitude: Double) {
+        val retrofitAPI = RetrofitConnection.getInstance().create(
+            AirQualityService::class.java
+        )
+
+        retrofitAPI.getAirQualityData(
+            latitude.toString(),
+            longitude.toString(),
+            BuildConfig.AIR_QUALITY_API_KEY
+        ).enqueue(object : Callback<AirQualityResponse> {
+            override fun onResponse(
+                call: Call<AirQualityResponse?>,
+                response: Response<AirQualityResponse?>
+            ) {
+                if (response.isSuccessful) {
+                    Toast.makeText(this@MainActivity, "최신 데이터 업데이트 완료!", Toast.LENGTH_LONG).show()
+                    response.body()?.let { updateAirUI(it) }
+                } else {
+                    Toast.makeText(this@MainActivity, "데이터를 가져오는 데 실패했습니다.", Toast.LENGTH_LONG).show()
+                }
+            }
+
+            override fun onFailure(call: Call<AirQualityResponse?>, t: Throwable) {
+                t.printStackTrace()
+                Toast.makeText(this@MainActivity, "데이터를 가져오는 데 실패했습니다.", Toast.LENGTH_LONG).show()
+            }
+        })
     }
 
     private fun getCurrentAddress(latitude: Double, longitude: Double): Address? {
