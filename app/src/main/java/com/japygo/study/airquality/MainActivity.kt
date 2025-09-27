@@ -98,13 +98,11 @@ class MainActivity : AppCompatActivity() {
         getGPSPermissionLauncher = registerForActivityResult(
             ActivityResultContracts.StartActivityForResult()
         ) { result ->
-            if (result.resultCode == RESULT_OK) {
-                if (isLocationServicesAvailable()) {
-                    isRunTimePermissionsGranted()
-                } else {
-                    Toast.makeText(this@MainActivity, "위치 서비스를 사용할 수 없습니다.", Toast.LENGTH_LONG).show()
-                    finish()
-                }
+            if (isLocationServicesAvailable()) {
+                isRunTimePermissionsGranted()
+            } else {
+                Toast.makeText(this@MainActivity, "위치 서비스를 사용할 수 없습니다.", Toast.LENGTH_LONG).show()
+                finish()
             }
         }
 
