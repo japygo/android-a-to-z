@@ -176,7 +176,7 @@ class MainActivity : AppCompatActivity() {
         binding.fab.setOnClickListener {
             val intent = Intent(this, MapActivity::class.java)
             intent.putExtra("currentLat", latitude)
-            intent.putExtra("currentLon", longitude)
+            intent.putExtra("currentLng", longitude)
             startMapActivityResult.launch(intent)
         }
     }
