@@ -22,10 +22,14 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdListener
 import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.FullScreenContentCallback
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.MobileAds
+import com.google.android.gms.ads.interstitial.InterstitialAd
+import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import com.japygo.study.airquality.databinding.ActivityMainBinding
 import com.japygo.study.airquality.retrofit.AirQualityResponse
 import com.japygo.study.airquality.retrofit.AirQualityService
@@ -40,6 +44,8 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
+
+    var mInterstitialAd: InterstitialAd? = null
 
     lateinit var binding: ActivityMainBinding
     lateinit var locationProvider: LocationProvider
@@ -85,6 +91,29 @@ class MainActivity : AppCompatActivity() {
 
         setFab()
         setBannerAds()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        setInterstitialAd()
+    }
+
+    private fun setInterstitialAd() {
+        val adRequest = AdRequest.Builder().build()
+
+        InterstitialAd.load(this, BuildConfig.ADMOB_FULL_ID, adRequest, object : InterstitialAdLoadCallback() {
+            override fun onAdLoaded(interstitialAd: InterstitialAd) {
+                super.onAdLoaded(interstitialAd)
+
+                Log.d("Ads Log", "전면 광고가 로드 되었습니다.")
+                mInterstitialAd = interstitialAd
+            }
+
+            override fun onAdFailedToLoad(p0: LoadAdError) {
+                super.onAdFailedToLoad(p0)
+                Log.d("Ads Log", "전면 광고가 로드 실패 되었습니다.")
+            }
+        })
     }
 
     private fun setBannerAds() {
@@ -203,10 +232,35 @@ class MainActivity : AppCompatActivity() {
 
     private fun setFab() {
         binding.fab.setOnClickListener {
-            val intent = Intent(this, MapActivity::class.java)
-            intent.putExtra("currentLat", latitude)
-            intent.putExtra("currentLng", longitude)
-            startMapActivityResult.launch(intent)
+
+            if (mInterstitialAd != null) {
+                mInterstitialAd?.fullScreenContentCallback = object : FullScreenContentCallback() {
+                    override fun onAdDismissedFullScreenContent() {
+                        super.onAdDismissedFullScreenContent()
+                        Log.d("Ads Log", "전면 광고가 닫혔습니다.")
+                        val intent = Intent(this@MainActivity, MapActivity::class.java)
+                        intent.putExtra("currentLat", latitude)
+                        intent.putExtra("currentLng", longitude)
+                        startMapActivityResult.launch(intent)
+                    }
+
+                    override fun onAdFailedToShowFullScreenContent(p0: AdError) {
+                        super.onAdFailedToShowFullScreenContent(p0)
+                        Log.d("Ads Log", "전면 광고 열기 실패했습니다.")
+                    }
+
+                    override fun onAdShowedFullScreenContent() {
+                        super.onAdShowedFullScreenContent()
+                        Log.d("Ads Log", "전면 광고 열기 성공했습니다.")
+                        mInterstitialAd = null
+                    }
+                }
+
+                mInterstitialAd?.show(this@MainActivity)
+            } else {
+                Log.d("Ads Log", "전면 광고가 로딩이 안되었습니다.")
+                Toast.makeText(this, "잠시 후 시도해주세요.", Toast.LENGTH_LONG).show()
+            }
         }
     }
 
