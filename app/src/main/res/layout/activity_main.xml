@@ -141,7 +141,7 @@
         android:layout_height="wrap_content"
         app:layout_constraintBottom_toBottomOf="parent"
         ads:adSize="BANNER"
-        ads:adUnitId="${ADMOB_BANNER_ID}"
+        ads:adUnitId="@string/admob_banner_id"
         />
 
     <androidx.constraintlayout.widget.Guideline
