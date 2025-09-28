@@ -56,4 +56,6 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.converter.gson)
     implementation(libs.google.secrets.gradle)
+    implementation(libs.play.services.maps)
+    implementation(libs.play.services.location)
 }
