@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.google.devtools.ksp)
     alias(libs.plugins.google.secrets.gradle)
+    alias(libs.plugins.google.gms.google.services)
 }
 
 android {
@@ -58,4 +59,7 @@ dependencies {
     implementation(libs.google.secrets.gradle)
     implementation(libs.play.services.maps)
     implementation(libs.play.services.location)
+
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.analytics)
 }
